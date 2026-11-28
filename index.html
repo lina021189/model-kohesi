@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Penanda Kohesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: scholarly, calm, precise; a dissertation's working instrument, not a marketing page.
+   IDEA: a translator's proof sheet; source line, machine draft, and the edited line with tracked changes.
+   PICTURE: the sentence-by-sentence proof itself, with cohesion markers inked in eight model colours.
+   COLOUR and TYPE: white sheet, ink #121212, red tab #e3120b, slate #2e6f8e, pale panels; Source Serif 4 + Inter.
+   LAYOUT: red tab, headline, then a two-column workbench (input | eight models), proof cards, table, recap. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#5b6670,#9fb0ba);
+--panel:light-dark(#e3ecf0,#18252c);--line:light-dark(#cdd8de,#2a3a43);--red:#e3120b;--slate:light-dark(#2e6f8e,#6fb3d2);
+--ins:light-dark(#d9f0e3,#173a29);--del:light-dark(#fbe1df,#46211f);
+--c-ref:#c2410c;--c-kon:#b7791f;--c-eli:#be123c;--c-sub:#a21caf;--c-rep:#2e6f8e;--c-sin:#0f8a80;--c-hip:#4f46e5;--c-mer:#15803d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.serif{font-family:"Source Serif 4",Georgia,serif;font-weight:600}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:.35em 0 .3em;text-wrap:balance;max-width:20ch}
+h2{font-size:28px;line-height:1.1;margin:0 0 14px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:4px 10px}
+.lede{color:var(--mute);max-width:68ch;margin:0}
+header{border-bottom:1px solid var(--line)}
+.bench{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:860px){.bench{grid-template-columns:minmax(0,1fr)}}
+label{font-weight:600;font-size:14px;display:block;margin:0 0 6px}
+textarea{width:100%;font:16px/1.5 "Source Serif 4",Georgia,serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:12px;resize:vertical}
+textarea:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+#teks{min-height:190px}#awal{min-height:110px}
+details{margin:12px 0}summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.5;cursor:wait}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.small{min-height:36px;font-size:14px;padding:0 12px}
+#status{font-size:14px;color:var(--mute);min-height:1.5em;margin:10px 0 0}#status.err{color:var(--red)}
+.models{background:var(--panel);padding:18px 20px}
+.models h3{font:600 13px Inter;margin:14px 0 6px;color:var(--mute)}.models h3:first-child{margin-top:0}
+.chip{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:40px;padding:6px 10px;margin:4px 0;background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--k)}
+.chip b{font-weight:600}.chip span{color:var(--mute);font-size:13px;flex:1}.chip em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:600}
+.chip[aria-pressed=true]{outline:2px solid var(--k)}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:24px}
+.figs div{background:var(--bg);padding:14px 16px}.figs b{display:block;font:600 clamp(26px,3.4vw,38px)/1.1 "Source Serif 4",serif}.figs span{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:0 12px}
+.card .no{font:600 22px "Source Serif 4",serif;color:var(--mute)}
+.src{font:17px/1.5 "Source Serif 4",serif;margin:0 0 6px}
+.lab{font-size:12px;color:var(--mute);font-weight:600;display:block}
+.tgt{font:17px/1.55 "Source Serif 4",serif;margin:2px 0 10px}
+ins{background:var(--ins);text-decoration:none;padding:0 2px}del{background:var(--del);color:var(--mute);padding:0 2px}
+mark{background:none;color:inherit;border-bottom:3px solid var(--k);padding:0 1px}
+.mk{border-left:4px solid var(--k);padding:6px 0 6px 12px;margin:8px 0;font-size:14px}
+.mk .h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.mk .h b{color:var(--k)}
+.mk .path{color:var(--mute);font-size:13px}.unchanged{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+th{font-size:13px;background:var(--panel)}td.s{font-family:"Source Serif 4",serif;font-size:15px}
+.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px}@media(max-width:700px){.bars{grid-template-columns:minmax(0,1fr)}}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--k,var(--slate));transition:width .5s}.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.hidden{display:none}footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8rem;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5rem;margin-inline-start:-8rem;font-family:Inter,sans-serif;white-space:normal;font-weight:600;font-size:12px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <span class="tab">Prototipe disertasi</span>
+  <h1>Model Penanda Kohesi dalam Penerjemahan Berbasis AI</h1>
+  <p class="lede">Inggris ke Indonesia. Delapan model penanda kohesi (Lina, 2026) dijalankan oleh model bahasa: terjemahan awal dibuat atau dimasukkan, lalu penanda kohesinya diperiksa dan disunting mengikuti alur keputusan setiap model.</p>
+</div></header>
+
+<section class="band"><div class="wrap bench">
+  <div>
+    <label for="teks">Teks sumber (bahasa Inggris)</label>
+    <textarea id="teks" spellcheck="false"></textarea>
+    <details id="awalBox"><summary>Terjemahan awal (opsional), satu kalimat per baris</summary>
+      <p class="note" style="margin:0 0 8px">Tempel keluaran mesin penerjemah di sini untuk disunting. Bila kosong, model membuat terjemahan awalnya sendiri.</p>
+      <textarea id="awal" spellcheck="false"></textarea>
+    </details>
+    <div class="row" style="margin-top:8px">
+      <button id="go" class="primary">Analisis penanda kohesi</button>
+      <span class="note" style="margin:0">Contoh:</span>
+      <button class="small" data-preset="0">Referensi</button>
+      <button class="small" data-preset="1">Gramatikal</button>
+      <button class="small" data-preset="2">Leksikal</button>
+    </div>
+    <p id="status" role="status"></p>
+  </div>
+  <aside class="models" aria-label="Delapan model">
+    <h3>Kohesi gramatikal</h3><div id="mg"></div>
+    <h3>Kohesi leksikal</h3><div id="ml"></div>
+    <p class="note">Klik sebuah model untuk menyaring hasil. Klik lagi untuk menampilkan semua.</p>
+  </aside>
+</div></section>
+
+<section id="hasil" class="band hidden" style="padding-top:0"><div class="wrap">
+  <div class="figs" id="figs"></div>
+  <h2>Lembar suntingan per kalimat</h2>
+  <div id="cards"></div>
+</div></section>
+
+<section id="tabelSec" class="band hidden" style="background:var(--panel)"><div class="wrap">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <h2 style="margin:0">Tabel hasil</h2>
+    <div class="row"><button class="small" id="copy">Salin tabel</button><button class="small" id="csv">Unduh CSV</button><button class="small hidden" id="xlsx">Unduh Excel</button></div>
+  </div>
+  <div style="background:var(--bg)"><table class="stack" id="tbl"></table></div>
+</div></section>
+
+<section id="rekapSec" class="band hidden"><div class="wrap">
+  <h2>Rekap</h2>
+  <div class="bars"><div><label>Penanda per subkategori</label><div id="b1"></div></div><div><label>Teknik penerjemahan</label><div id="b2"></div></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap" id="foot">Prototipe penelitian. Hasil model bahasa perlu diverifikasi peneliti.</div></footer>
+
+<script>
+{
+const PROMPT = __PROMPT_JSON__;   // null = mode server lokal (Flask); teks = mode artifact
+const MODELS = [
+ ["Referensi","ref","Persona, demonstrativa, komparativa"],["Konjungsi","kon","Koordinatif, subordinatif, korelatif"],
+ ["Elipsis","eli","Nominal, verbal, klausal"],["Substitusi","sub","Nominal, verbal, klausal"],
+ ["Repetisi","rep","Pengulangan retoris"],["Sinonim","sin","Sinonimi kontekstual"],
+ ["Hiponim","hip","Umum dan khusus"],["Meronim","mer","Bagian dan keseluruhan"]];
+const KEY = Object.fromEntries(MODELS.map(m=>[m[0],m[1]]));
+const TEKNIK = ["Padanan lazim","Partikularisasi","Transposisi","Modulasi","Omisi + restrukturisasi","Reduksi","Kompresi linguistik","Amplifikasi","Generalisasi","Lainnya"];
+const PRESETS = [
+ "It stood on the low cliff. It wasn't really a cottage.",
+ "The committee rejected the proposal because it was too expensive. However, they agreed to review a smaller one next month. Maria wanted to join the review team, and so did her colleague. The chair said she would decide on Friday.",
+ "The garden was quiet in the morning. Roses, lilies and orchids grew along the wall, and every flower seemed to wait for the sun. The old house stood behind it; its roof was broken and its windows were dark. Still, the house was home. Home was where her mother had planted the first rose."];
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let hasil = [], filter = null;
+
+const chip = m => `<button class="chip" data-f="${m[0]}" aria-pressed="false" style="--k:var(--c-${m[1]})"><b>${m[0]}</b><span>${m[2]}</span><em id="n-${m[1]}"></em></button>`;
+$("mg").innerHTML = MODELS.slice(0,4).map(chip).join(""); $("ml").innerHTML = MODELS.slice(4).map(chip).join("");
+$("teks").value = PRESETS[0];
+
+const SINGKATAN = new Set(["mr","mrs","ms","dr","prof","sr","jr","st","vs","etc","e.g","i.e","no","fig","inc","ltd","co","mt","u.s","u.k","a.m","p.m"]);
+function pecah(teks){
+  const out=[];
+  for (let p of teks.trim().split(/\n\s*\n/)) {
+    p = p.split(/\s+/).join(" ").trim(); if(!p) continue;
+    const re=/([.!?]+["'”’)\]]*)\s+(?=["'“‘(\[]?[A-Z0-9])/g; let awal=0,m;
+    while((m=re.exec(p))){ const pot=p.slice(awal,m.index+m[1].length); const w=(pot.replace(/[.!?"'”’)\]]+$/,"").split(" ").pop()||"");
+      if(SINGKATAN.has(w.toLowerCase().replace(/\.$/,""))||/^[A-Z]$/.test(w)) continue; out.push(pot.trim()); awal=m.index+m[0].length; }
+    const sisa=p.slice(awal).trim(); if(sisa) out.push(sisa);
+  }
+  return out;
+}
+
+function diff(a,b){ // diff tingkat kata (LCS)
+  const A=a.split(/(\s+)/), B=b.split(/(\s+)/), n=A.length, m=B.length;
+  const d=Array.from({length:n+1},()=>new Int32Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=A[i]===B[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+  let i=0,j=0,o="";
+  while(i<n&&j<m){ if(A[i]===B[j]){o+=esc(A[i]);i++;j++;} else if(d[i+1][j]>=d[i][j+1]){o+=/^\s+$/.test(A[i])?"":`<del>${esc(A[i])}</del>`;i++;} else {o+=/^\s+$/.test(B[j])?esc(B[j]):`<ins>${esc(B[j])}</ins>`;j++;} }
+  while(i<n){o+=/^\s+$/.test(A[i])?"":`<del>${esc(A[i])}</del>`;i++;} while(j<m){o+=/^\s+$/.test(B[j])?esc(B[j]):`<ins>${esc(B[j])}</ins>`;j++;}
+  return o.replace(/<\/del><del>/g,"").replace(/<\/ins>(\s*)<ins>/g,"$1");
+}
+
+function sorot(teks, penanda){ // garis bawah penanda BSu pada kalimat sumber
+  const r=[]; const low=teks.toLowerCase();
+  for(const p of penanda){ const f=(p.penanda_bsu||"").trim(); if(!f) continue;
+    const re=new RegExp("(^|[^a-z])("+f.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?=$|[^a-z])","g"); let m;
+    while((m=re.exec(low))){ const s=m.index+m[1].length,e=s+m[2].length; if(!r.some(x=>s<x.e&&e>x.s)) r.push({s,e,k:KEY[p.subkategori]}); } }
+  r.sort((a,b)=>a.s-b.s); let o="",i=0;
+  for(const x of r){o+=esc(teks.slice(i,x.s))+`<mark style="--k:var(--c-${x.k})">${esc(teks.slice(x.s,x.e))}</mark>`;i=x.e;}
+  return o+esc(teks.slice(i));
+}
+
+function baris(){ const out=[]; for(const e of hasil){ const ps=e.penanda.length?e.penanda:[null];
+  for(const p of ps) out.push({no:e.no,sumber:e.kalimat_sumber,sasaran:e.kalimat_sasaran,suntingan:e.hasil_suntingan,
+    sub:p?p.subkategori:"-",alasan:p?p.alasan:"Tidak ditemukan penanda kohesi yang perlu dianalisis.",teknik:p?p.teknik:"-",
+    bsu:p?p.penanda_bsu:"",bsa:p?p.penanda_bsa:"",jalur:p?p.jalur_keputusan:"",diubah:p?(p.diubah?"Ya":"Tidak"):""}); }
+  return out; }
+
+function render(){
+  const ok = e => !filter || e.penanda.some(p=>p.subkategori===filter);
+  const semua = hasil.flatMap(e=>e.penanda), disunting = hasil.filter(e=>e.hasil_suntingan.trim()!==e.kalimat_sasaran.trim()).length;
+  $("figs").innerHTML = [[hasil.length,"kalimat"],[semua.length,"penanda kohesi"],[semua.filter(p=>p.diubah).length,"penanda disunting"],[disunting,"kalimat berubah"]]
+    .map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("");
+  for(const m of MODELS){ const n=semua.filter(p=>p.subkategori===m[0]).length; $("n-"+m[1]).textContent=hasil.length?n:""; }
+  $("cards").innerHTML = hasil.filter(ok).map(e=>{
+    const ps = e.penanda.filter(p=>!filter||p.subkategori===filter);
+    const sama = e.hasil_suntingan.trim()===e.kalimat_sasaran.trim();
+    return `<article class="card"><div class="no">${e.no}</div><div>
+      <p class="src">${sorot(e.kalimat_sumber,e.penanda)}</p>
+      <span class="lab">Kalimat sasaran → hasil suntingan</span>
+      <p class="tgt">${sama?esc(e.hasil_suntingan)+' <span class="unchanged">(tidak diubah)</span>':diff(e.kalimat_sasaran,e.hasil_suntingan)}</p>
+      ${ps.map(p=>`<div class="mk" style="--k:var(--c-${KEY[p.subkategori]})"><div class="h"><b>${esc(p.subkategori)}</b><span>${esc(p.penanda_bsu)} → ${esc(p.penanda_bsa)}</span><span><strong>${esc(p.teknik)}</strong>${p.diubah?" · disunting":""}</span></div>
+        <div class="path">${esc(p.jalur_keputusan)}</div><div>${esc(p.alasan)}</div></div>`).join("")||'<p class="unchanged">Tidak ada penanda kohesi yang dianalisis.</p>'}
+    </div></article>`; }).join("") || '<p class="note">Tidak ada kalimat dengan penanda ini.</p>';
+  const rows = baris().filter(r=>!filter||r.sub===filter);
+  $("tbl").innerHTML = "<thead><tr><th>Kalimat Sumber</th><th>Kalimat Sasaran</th><th>Hasil Suntingan</th><th>Subkategori</th><th>Alasan</th><th>Teknik Penerjemahan</th></tr></thead><tbody>"+
+    rows.map(r=>`<tr><td class="s">${esc(r.sumber)}</td><td class="s">${esc(r.sasaran)}</td><td class="s">${esc(r.suntingan)}</td><td>${esc(r.sub)}</td><td>${esc(r.alasan)}</td><td>${esc(r.teknik)}</td></tr>`).join("")+"</tbody>";
+  const mx1=Math.max(1,...MODELS.map(m=>semua.filter(p=>p.subkategori===m[0]).length));
+  $("b1").innerHTML = MODELS.map(m=>{const n=semua.filter(p=>p.subkategori===m[0]).length;return `<div class="bar" style="--k:var(--c-${m[1]})"><span>${m[0]}</span><i style="width:${n/mx1*100}%"></i><em>${n}</em></div>`}).join("");
+  const tk = TEKNIK.map(t=>[t,semua.filter(p=>p.teknik===t).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]); const mx2=Math.max(1,...tk.map(x=>x[1]));
+  $("b2").innerHTML = tk.map(([t,n])=>`<div class="bar"><span>${esc(t)}</span><i style="width:${n/mx2*100}%"></i><em>${n}</em></div>`).join("") || '<p class="note">Belum ada data.</p>';
+  for(const id of ["hasil","tabelSec","rekapSec"]) $(id).classList.remove("hidden");
+}
+
+const SKEMA_TEKS = `{"kalimat":[{"no":1,"kalimat_sumber":"...","kalimat_sasaran":"...","hasil_suntingan":"...","penanda":[{"subkategori":"salah satu dari: ${MODELS.map(m=>m[0]).join(", ")}","penanda_bsu":"...","penanda_bsa":"...","jalur_keputusan":"...","teknik":"salah satu dari: ${TEKNIK.join(", ")}","alasan":"...","diubah":true}]}]}`;
+
+async function viaArtifact(kal, awal, prog){
+  const sample = await window.claude?.use("sample");
+  if(!sample) throw new Error("Fitur Claude tidak tersedia di tampilan ini. Buka halaman ini di claude.ai, atau jalankan app_web.py di komputer Anda.");
+  const out=[], B=10;
+  for(let i=0;i<kal.length;i+=B){
+    const bag=kal.slice(i,i+B), konteks=kal.slice(Math.max(0,i-3),i);
+    let msg = PROMPT+"\n\n"+(konteks.length?"KONTEKS SEBELUMNYA (jangan dianalisis):\n"+konteks.map(k=>"- "+k).join("\n")+"\n\n":"")+
+      "KERJAKAN. Bahasa Sumber (Inggris), satu kalimat per nomor:\n"+bag.map((s,j)=>`[${i+j+1}] ${s}`+(awal[i+j]?`\n    Terjemahan awal yang diberikan pengguna: ${awal[i+j]}`:"")).join("\n")+
+      `\n\nKembalikan tepat ${bag.length} entri bernomor ${i+1} sampai ${i+bag.length}. Balas HANYA dengan JSON valid berbentuk:\n${SKEMA_TEKS}`;
+    const v = await sample.json(msg,{modelTier:"complex"});
+    const ent=(v&&Array.isArray(v.kalimat)?v.kalimat:[]).sort((a,b)=>(a.no||0)-(b.no||0));
+    bag.forEach((s,j)=>out.push(rapikan(ent[j],i+j+1,s))); prog(Math.min(i+B,kal.length),kal.length);
+  }
+  return out;
+}
+function rapikan(e,no,s){ e=e||{}; return {no,kalimat_sumber:s,kalimat_sasaran:String(e.kalimat_sasaran||""),hasil_suntingan:String(e.hasil_suntingan||e.kalimat_sasaran||""),
+  penanda:(Array.isArray(e.penanda)?e.penanda:[]).filter(p=>p&&KEY[p.subkategori]).map(p=>({subkategori:p.subkategori,penanda_bsu:String(p.penanda_bsu||""),penanda_bsa:String(p.penanda_bsa||""),
+  jalur_keputusan:String(p.jalur_keputusan||""),teknik:TEKNIK.includes(p.teknik)?p.teknik:"Lainnya",alasan:String(p.alasan||""),diubah:!!p.diubah}))}; }
+
+async function viaServer(kal, awal){
+  const r = await fetch("/api/analisis",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kalimat:kal,terjemahan_awal:awal})});
+  const j = await r.json().catch(()=>({galat:"Respons server tidak valid."}));
+  if(!r.ok) throw new Error(j.galat||("Galat server "+r.status));
+  return j.hasil.map(e=>rapikan(e,e.no,e.kalimat_sumber));
+}
+
+$("go").addEventListener("click", async ()=>{
+  const kal = pecah($("teks").value); if(!kal.length){status("Masukkan teks bahasa Inggris lebih dulu.",1);return;}
+  const awal = $("awal").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  if(awal.length && awal.length!==kal.length) status(`Catatan: ${kal.length} kalimat sumber, ${awal.length} baris terjemahan awal. Baris dicocokkan menurut urutan.`);
+  $("go").disabled=true; status(`Menganalisis ${kal.length} kalimat dengan delapan model...`);
+  try{
+    hasil = PROMPT===null ? await viaServer(kal,awal) : await viaArtifact(kal,awal,(n,t)=>status(`${n}/${t} kalimat selesai...`));
+    filter=null; document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+    render(); status(`Selesai: ${kal.length} kalimat dianalisis.`); $("hasil").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+  }catch(e){ status(e.message||String(e),1); }
+  finally{ $("go").disabled=false; }
+});
+function status(t,err){ $("status").textContent=t; $("status").className=err?"err":""; }
+
+document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>{$("teks").value=PRESETS[+b.dataset.preset];$("awal").value="";}));
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{ if(!hasil.length) return;
+  filter = filter===c.dataset.f?null:c.dataset.f; document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.f===filter))); render(); }));
+
+const KOL=["No","Kalimat Sumber","Kalimat Sasaran","Hasil Suntingan","Subkategori","Alasan","Teknik Penerjemahan","Penanda BSu","Penanda BSa","Jalur Keputusan","Diubah"];
+const nilai = r=>[r.no,r.sumber,r.sasaran,r.suntingan,r.sub,r.alasan,r.teknik,r.bsu,r.bsa,r.jalur,r.diubah];
+$("copy").addEventListener("click", async ()=>{ const t=[KOL.slice(1,7).join("\t"),...baris().map(r=>nilai(r).slice(1,7).join("\t"))].join("\n");
+  try{ await navigator.clipboard.writeText(t); status("Tabel disalin. Tempel ke Word atau Excel."); }catch{ status("Browser menolak menyalin.",1); } });
+$("csv").addEventListener("click", async ()=>{
+  const q=v=>`"${String(v).replace(/"/g,'""')}"`; const csv="﻿"+[KOL.map(q).join(","),...baris().map(r=>nilai(r).map(q).join(","))].join("\r\n");
+  if(PROMPT===null){ simpanBlob(new Blob([csv],{type:"text/csv"}),"hasil_kohesi.csv"); return; }
+  const dl = await window.claude?.use("downloads"); if(!dl){status("Unduhan tidak tersedia di tampilan ini. Gunakan Salin tabel.",1);return;}
+  try{ await dl.save({filename:"hasil_kohesi.csv",data:csv}); }catch{ status("Unduhan dibatalkan.",1); } });
+$("xlsx").addEventListener("click", async ()=>{
+  const r=await fetch("/api/unduh/xlsx",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hasil})});
+  if(!r.ok){status("Gagal membuat berkas Excel.",1);return;} simpanBlob(await r.blob(),"hasil_kohesi.xlsx"); });
+function simpanBlob(b,n){ const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=n; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+if(PROMPT===null){ $("xlsx").classList.remove("hidden"); $("foot").textContent="Prototipe penelitian, mode server lokal (Claude API). Hasil model bahasa perlu diverifikasi peneliti."; }
+}
+</script>
+</body>
+</html>
